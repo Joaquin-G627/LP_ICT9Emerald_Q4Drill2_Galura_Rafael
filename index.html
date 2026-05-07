@@ -3,108 +3,233 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> PRACTICE ACTIVITY </title>
+    <title>Heat Index Checker</title>
+    <style>
+        :root {
+            --bg: #061a40;
+            --card: #0d233f;
+            --card-alt: #152f55;
+            --text: #e2ecff;
+            --muted: #a8c3ff;
+            --accent: #5b8dff;
+            --accent-dark: #3468d3;
+            --border: rgba(145,175,255,.16);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, system-ui, sans-serif;
+            background: radial-gradient(circle at top left, rgba(91,141,255,.18), transparent 28%),
+                        radial-gradient(circle at bottom right, rgba(53,113,233,.18), transparent 26%),
+                        linear-gradient(180deg, #061a40 0%, #031329 100%);
+            color: var(--text);
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+
+        .checker-shell {
+            width: min(100%, 460px);
+            background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 28px;
+            padding: 32px;
+            box-shadow: 0 24px 70px rgba(15, 23, 42, 0.35);
+        }
+
+        .checker-title {
+            margin: 0 0 16px;
+            font-size: clamp(1.6rem, 2vw, 2.2rem);
+            letter-spacing: 0.05em;
+        }
+
+        .checker-note {
+            margin: 0 0 24px;
+            color: var(--muted);
+            line-height: 1.7;
+            border-left: 3px solid var(--accent);
+            padding-left: 14px;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.95rem;
+            margin-bottom: 6px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        input {
+            width: 100%;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,.04);
+            color: var(--text);
+            padding: 14px 16px;
+            font-size: 1rem;
+            transition: border-color .2s ease, background .2s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: rgba(91,141,255,.8);
+            background: rgba(255,255,255,.1);
+        }
+
+        .button-row {
+            margin-top: 8px;
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #f8fbff;
+            background: linear-gradient(135deg, #5b8dff, #3671f2);
+            cursor: pointer;
+            box-shadow: 0 14px 30px rgba(70, 108, 255, .18);
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #7fa7ff, #4b81f8);
+        }
+
+        .result-card {
+            margin-top: 24px;
+            background: rgba(15,23,42,.88);
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 18px;
+            padding: 20px;
+        }
+
+        .result-card h2 {
+            margin: 0 0 14px;
+            font-size: 1rem;
+            color: #f8fafc;
+            letter-spacing: 0.04em;
+        }
+
+        .result-line {
+            margin: 6px 0;
+            color: var(--muted);
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .result-value {
+            color: #fff;
+            font-weight: 600;
+        }
+    </style>
 </head>
 <body>
-        <h1> Saving Money Progess Tracker </h1>
-        <div class="box">
-            <h2> FOR Loop (Fixed Number of Weeks) </h2>
-            <button onclick="forLoopSaving()"> Start FOR LOOP </button>
-            <div id="forResult"></div>
-        </div>
-        <div class="box">
-            <h2> WHILE Loop (Save Until Goal) </h2>
-            <button onclick="whileLoopSaving()"> Start WHILE LOOP </button>
-            <div id="whileResult"></div>
-        </div>
-        <div>
-            <h2> DO-WHILE Loop (Save at Least Once) </h2>
-            <button onclick="doWhileLoopSaving()"> Start DO-WHILE LOOP </button>
-            <div id="doWhileResult"></div>
+    <section class="checker-shell" aria-label="Heat Index Checker">
+        <h1 class="checker-title">Heat Index Checker</h1>
+        <p class="checker-note">
+            Input the temperature (°C) and humidity (%), then click Check to see the heat index and its status.
+        </p>
+
+        <div class="form-group">
+            <label for="temperature">Degree in °C</label>
+            <input id="temperature" type="number" step="0.1" min="-50" max="80" value="25" />
         </div>
 
-        <script>
-            // FOR LOOP //
-            function forLoopSaving() {
-                let weeklySave = 1000;
-                let total = 0;
-                let output = "";
-                for (let week = 1; week <=5; week++) {
-                    total += weeklySave;
-                    output += "<p> Week" + week + "Total Savings - Php" + total + "</p>";
-                }
-                document.getElementById("forResult").innerHTML = output;
+        <div class="form-group">
+            <label for="humidity">Humidity in %</label>
+            <input id="humidity" type="number" step="1" min="0" max="100" value="45" />
+        </div>
+
+        <div class="button-row">
+            <button id="checkButton" type="button">Check</button>
+        </div>
+
+        <div class="result-card" id="resultCard" aria-live="polite">
+            <h2>This page says</h2>
+            <p class="result-line">Heat Index: <span class="result-value" id="heatIndexValue">--</span>°C</p>
+            <p class="result-line">Status: <span class="result-value" id="statusValue">--</span></p>
+        </div>
+    </section>
+
+    <script>
+        const temperatureInput = document.getElementById('temperature');
+        const humidityInput = document.getElementById('humidity');
+        const checkButton = document.getElementById('checkButton');
+        const heatIndexValue = document.getElementById('heatIndexValue');
+        const statusValue = document.getElementById('statusValue');
+
+        function calculateHeatIndexCelsius(tempC, humidity) {
+            const tempF = tempC * 9 / 5 + 32;
+            const hiF = -42.379
+                + 2.04901523 * tempF
+                + 10.14333127 * humidity
+                - 0.22475541 * tempF * humidity
+                - 0.00683783 * tempF * tempF
+                - 0.05481717 * humidity * humidity
+                + 0.00122874 * tempF * tempF * humidity
+                + 0.00085282 * tempF * humidity * humidity
+                - 0.00000199 * tempF * tempF * humidity * humidity;
+
+            let finalHiF = hiF;
+
+            if (humidity < 13 && tempF >= 80 && tempF <= 112) {
+                finalHiF -= ((13 - humidity) / 4) * Math.sqrt((17 - Math.abs(tempF - 95)) / 17);
+            } else if (humidity > 85 && tempF >= 80 && tempF <= 87) {
+                finalHiF += ((humidity - 85) / 10) * ((87 - tempF) / 5);
             }
-            // WHILE LOOP //
-            function whileLoopSaving() {
-                let weeklySave = 1000;
-                let total = 0;
-                let goal = 10000;
-                let week = 1;
-                let output = "";
-                
-                while (total<goal) {
-                    total += weeklySave;
-                    output += "<p> Week" + week + "Total Savings - Php" + total + "</p>";
-                    week++;
-                }
-                output+= "<strong> Goal Reached! </strong>";
-                document.getElementById("whileResult").innerHTML =output;
+
+            const heatIndexC = (finalHiF - 32) * 5 / 9;
+            return Math.round(heatIndexC * 10) / 10;
+        }
+
+        function getStatus(heatIndex) {
+            if (heatIndex <= 27) {
+                return 'Comfortable / Cool';
             }
-            // DO-WHILE LOOP //
-            function doWhileLoopSaving() {
-                let weeklySave = 2000;
-                let total = 0;
-                let goal = 20000;
-                    let week = 1;
-                    let output = "";
-                    do{
-                        total+=weeklySave;
-                        output += "<pp> Week" + week + "Total Savings - Php" + total + "</p>";
-                    }while(total<goal);
-                    output+= "<strong> Goal Reached! </strong>";
-                    document.getElementById("doWhileResult").innerHTML = output;
-                }
+            if (heatIndex <= 32) {
+                return 'Warm';
+            }
+            if (heatIndex <= 37) {
+                return 'Hot';
+            }
+            if (heatIndex <= 41) {
+                return 'Very Hot / Caution';
+            }
+            return 'Extreme Heat / Danger';
+        }
 
+        function updateResult() {
+            const temp = parseFloat(temperatureInput.value);
+            const humidity = parseFloat(humidityInput.value);
 
+            if (Number.isNaN(temp) || Number.isNaN(humidity) || humidity < 0 || humidity > 100) {
+                heatIndexValue.textContent = '--';
+                statusValue.textContent = 'Enter valid values';
+                return;
+            }
 
+            const heatIndex = calculateHeatIndexCelsius(temp, humidity);
+            heatIndexValue.textContent = heatIndex.toFixed(1);
+            statusValue.textContent = getStatus(heatIndex);
+        }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        </script>
+        checkButton.addEventListener('click', updateResult);
+        window.addEventListener('DOMContentLoaded', updateResult);
+    </script>
 </body>
 </html>
